@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root { --main-bg: #0f172a; --card-bg: #1e293b; --accent: #38bdf8; }
+        body { background: var(--main-bg); color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h2 { color: var(--accent); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .input-group { width: 100%; max-width: 400px; margin-bottom: 25px; }
+        input { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #334155; background: var(--card-bg); color: white; font-size: 18px; outline: none; box-sizing: border-box; }
+        input:focus { border-color: var(--accent); }
+
+        .result-container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 15px; }
+        .nick-card { background: var(--card-bg); padding: 15px; border-radius: 15px; border: 1px solid #334155; position: relative; transition: 0.2s; }
+        .nick-card:active { transform: scale(0.98); border-color: var(--accent); }
+        
+        .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; display: block; letter-spacing: 1px; }
+        .nick-display { font-size: 22px; font-weight: bold; word-break: break-all; display: block; min-height: 30px; }
+        
+        .copy-hint { font-size: 10px; color: var(--accent); margin-top: 5px; opacity: 0.8; }
+        
+        #toast { visibility: hidden; min-width: 200px; background-color: var(--accent); color: #000; text-align: center; border-radius: 30px; padding: 10px; position: fixed; z-index: 1; bottom: 30px; font-weight: bold; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <h2>NIK GENERATOR</h2>
+
+    <div class="input-group">
+        <input type="text" id="mainInput" placeholder="Ismingizni yozing..." oninput="generate()">
+    </div>
+
+    <div class="result-container">
+        <div class="nick-card" onclick="copyText('ㅤ')">
+            <span class="label">Ko'rinmas (Invisible)</span>
+            <span class="nick-display">[ ㅤ ]</span>
+            <span class="copy-hint">Nusxalash uchun bosing</span>
+        </div>
+
+        <div class="nick-card" onclick="copyText(document.getElementById('res-inv').innerText)">
+            <span class="label">To'ntarilgan (Inverted)</span>
+            <span id="res-inv" class="nick-display">...</span>
+            <span class="copy-hint">Nusxalash uchun bosing</span>
+        </div>
+
+        <div class="nick-card" onclick="copyText(document.getElementById('res-glt').innerText)">
+            <span class="label">Glitch (Zalgo)</span>
+            <span id="res-glt" class="nick-display">...</span>
+            <span class="copy-hint">Nusxalash uchun bosing</span>
+        </div>
+
+        <div class="nick-card" onclick="copyText(document.getElementById('res-sym').innerText)">
+            <span class="label">Simvolli (Aesthetic)</span>
+            <span id="res-sym" class="nick-display">...</span>
+            <span class="copy-hint">Nusxalash uchun bosing</span>
+        </div>
+    </div>
+
+    <div id="toast">Nusxalandi!</div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function generate() {
+            let val = document.getElementById("mainInput").value;
+            if(!val) return;
+
+            // Inverted
+            const map = {"a":"ɐ","b":"q","c":"ɔ","d":"p","e":"ǝ","f":"ɟ","g":"ƃ","h":"ɥ","i":"ı","j":"ɾ","k":"ʞ","l":"l","m":"ɯ","n":"u","o":"o","p":"d","q":"b","r":"ɹ","s":"s","t":"ʇ","u":"n","v":"ʌ","w":"ʍ","x":"x","y":"ʎ","z":"z"};
+            let inv = val.toLowerCase().split("").map(c => map[c] || c).reverse().join("");
+            document.getElementById("res-inv").innerText = inv;
+
+            // Glitch
+            let glt = val.split("").map(c => c + "\u0334\u033F\u0320").join("");
+            document.getElementById("res-glt").innerText = glt;
+
+            // Symbols
+            document.getElementById("res-sym").innerText = "亗 " + val.toUpperCase() + " 亗";
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                let toast = document.getElementById("toast");
+                toast.className = "show";
+                setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            });
+        }
+    </script>
+</body>
+</html>
